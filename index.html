@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banco Imobiliário - Sistema Financeiro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="images/monopoly-logo.jpg" alt="Monopoly Logo" onerror="this.src='https://1000logos.net/wp-content/uploads/2020/03/Monopoly-2017.jpg'">
+                    <h1>Banco Imobiliário</h1>
+                </div>
+                <div class="user-info" id="userInfo">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Tela de Login -->
+        <div class="screen active" id="loginScreen">
+            <div class="login-screen">
+                <div class="login-box">
+                    <h2>Login no Banco Imobiliário</h2>
+                    <p>Faça login com sua conta do Google para acessar o sistema</p>
+                    <button class="btn btn-primary" id="loginBtn">
+                        <i class="fab fa-google"></i> Entrar com Google
+                    </button>
+                    <div class="login-separator">
+                        <span>ou</span>
+                    </div>
+                    <button class="btn btn-secondary" id="createAccountBtn">
+                        <i class="fas fa-user-plus"></i> Criar Conta com Email
+                    </button>
+                    <div class="create-account-form" id="createAccountForm" style="display: none; margin-top: 20px;">
+                        <div class="form-group">
+                            <label for="newEmail">Email:</label>
+                            <input type="email" id="newEmail" placeholder="seu@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">Senha:</label>
+                            <input type="password" id="newPassword" placeholder="Mínimo 6 caracteres">
+                        </div>
+                        <div class="form-group">
+                            <label for="displayName">Nome de Exibição:</label>
+                            <input type="text" id="displayName" placeholder="Seu nome no jogo">
+                        </div>
+                        <button class="btn btn-success" id="confirmCreateAccountBtn">Criar Conta</button>
+                        <button class="btn btn-danger" id="cancelCreateAccountBtn">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tela Principal do Jogo -->
+        <div class="screen" id="gameScreen">
+            <div class="tabs">
+                <div class="tab active" data-tab="dashboard">Dashboard</div>
+                <div class="tab" data-tab="players">Gerenciar Jogadores</div>
+                <!-- A aba banqueiro é exibida dinamicamente apenas para quem for o banqueiro -->
+                <div class="tab" data-tab="banker" id="bankerTab" style="display: none;">Banqueiro</div>
+            </div>
+            
+            <!-- Dashboard -->
+            <div class="tab-content active" data-tab="dashboard">
+                <div class="dashboard">
+                    <h2>Painel de Controle</h2>
+
+                    <!-- Notifications area -->
+                    <div id="notificationsArea" class="card" style="margin-bottom: 20px;">
+                        <h3><i class="fas fa-inbox"></i> Notificações</h3>
+                        <div id="notificationsList" style="display: grid; gap:10px; margin-top:10px;">
+                            <!-- Cards gerados dinamicamente -->
+                        </div>
+                    </div>
+                            
+                    <!-- Seção do Jogador -->
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <h3><i class="fas fa-user"></i> Meu Personagem</h3>
+                            <div class="balance" id="playerBalance">R$ 0</div>
+                            
+                            <!-- NOVO: Sistema de transferência visual -->
+                            <div class="transfer-section">
+                                <h4 style="margin-bottom: 15px; color: var(--primary);">Transferir Dinheiro</h4>
+                                
+                                <!-- Seleção de destino -->
+                                <div class="destination-selector">
+                                    <label style="display: block; margin-bottom: 10px; font-weight: 600;">Para quem deseja transferir?</label>
+                                    <div class="players-grid-mini" id="transferDestinations">
+                                        <!-- Jogadores serão inseridos aqui via JavaScript -->
+                                    </div>
+                                </div>
+
+                                <!-- Controle de valor -->
+                                <div class="amount-controls">
+                                    <label style="display: block; margin: 20px 0 10px 0; font-weight: 600;">Valor da Transferência:</label>
+                                    
+                                    <!-- Display do valor -->
+                                    <div class="amount-display">
+                                        <div class="amount-value" id="transferAmountValue">R$ 0</div>
+                                        <button type="button" class="btn-clear" id="clearAmountBtn" style="display: none;">
+                                            <i class="fas fa-times"></i> Limpar
+                                        </button>
+                                    </div>
+
+                                    <!-- Botões de incremento -->
+                                    <div class="amount-buttons">
+                                        <div class="positive-buttons">
+                                            <button type="button" class="btn-amount btn-positive" data-amount="1">+1</button>
+                                            <button type="button" class="btn-amount btn-positive" data-amount="5">+5</button>
+                                            <button type="button" class="btn-amount btn-positive" data-amount="10">+10</button>
+                                            <button type="button" class="btn-amount btn-positive" data-amount="50">+50</button>
+                                            <button type="button" class="btn-amount btn-positive" data-amount="100">+100</button>
+                                        </div>
+                                        <div class="negative-buttons">
+                                            <button type="button" class="btn-amount btn-negative" data-amount="-1">-1</button>
+                                            <button type="button" class="btn-amount btn-negative" data-amount="-5">-5</button>
+                                            <button type="button" class="btn-amount btn-negative" data-amount="-10">-10</button>
+                                            <button type="button" class="btn-amount btn-negative" data-amount="-50">-50</button>
+                                            <button type="button" class="btn-amount btn-negative" data-amount="-100">-100</button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Calculadora -->
+                                    <div class="calculator" id="playerToPlayerCalc" style="margin-top: 15px;">
+                                        <p>Seu saldo atual: R$ <span id="currentBalance">0</span></p>
+                                        <p>Valor da transferência: R$ <span id="transferValue">0</span></p>
+                                        <p>Seu novo saldo: R$ <span id="newBalance">0</span></p>
+                                    </div>
+
+                                    <!-- Botão de enviar -->
+                                    <button type="button" class="btn btn-success btn-transfer" id="transferBtn" disabled style="margin-top: 15px; width: 100%;">
+                                        <i class="fas fa-paper-plane"></i> Enviar Transferência
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h3><i class="fas fa-history"></i> Histórico de Transações</h3>
+                            <div class="history" id="transactionHistory">
+                                <!-- Histórico será preenchido via JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gerenciar Jogadores -->
+            <div class="tab-content" data-tab="players">
+                <div class="card">
+                    <h3><i class="fas fa-users"></i> Gerenciar Jogadores</h3>
+                    <p>Adicione jogadores e defina quem será o banqueiro.</p>
+                    
+                    <form id="addPlayerForm">
+                        <div class="form-group">
+                            <label for="newPlayerName">Nome do Jogador:</label>
+                            <input type="text" id="newPlayerName" required>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="addPlayerBtn">Adicionar Jogador</button>
+                        <button type="button" id="resetGameBtn" class="btn btn-danger" style="margin-left:10px;">Resetar jogo (todos R$1500)</button>
+                    </form>
+                    
+                    <div class="players-grid" id="playersList">
+                        <!-- Lista de jogadores será preenchida via JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conteúdo da aba Banqueiro (visível apenas para banqueiro) -->
+            <div class="tab-content" data-tab="banker" id="bankerContent" style="display:none">
+                <div class="card">
+                    <h3><i class="fas fa-gavel"></i> Painel do Banqueiro</h3>
+                    <p>Aqui o banqueiro pode gerenciar transações bancárias e cobranças.</p>
+                    
+                    <!-- NOVO: Sistema de transações do banqueiro -->
+                    <div class="banker-transaction-section">
+                        <!-- Seleção de ação -->
+                        <div class="action-selector">
+                            <label style="display: block; margin-bottom: 10px; font-weight: 600;">Tipo de Ação:</label>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-action active" data-action="send">
+                                    <i class="fas fa-paper-plane"></i> Enviar Dinheiro
+                                </button>
+                                <button type="button" class="btn-action" data-action="receive">
+                                    <i class="fas fa-hand-holding-usd"></i> Receber/Cobrar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Seleção de jogador -->
+                        <div class="destination-selector">
+                            <label style="display: block; margin: 20px 0 10px 0; font-weight: 600;" id="bankerActionLabel">
+                                Para quem deseja enviar dinheiro?
+                            </label>
+                            <div class="players-grid-mini" id="bankerDestinations">
+                                <!-- Jogadores serão inseridos aqui via JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Controle de valor -->
+                        <div class="amount-controls">
+                            <label style="display: block; margin: 20px 0 10px 0; font-weight: 600;">Valor:</label>
+                            
+                            <!-- Display do valor -->
+                            <div class="amount-display">
+                                <div class="amount-value" id="bankerAmountValue">R$ 0</div>
+                                <button type="button" class="btn-clear" id="bankerClearAmountBtn" style="display: none;">
+                                    <i class="fas fa-times"></i> Limpar
+                                </button>
+                            </div>
+
+                            <!-- Botões de incremento -->
+                            <div class="amount-buttons">
+                                <div class="positive-buttons">
+                                    <button type="button" class="btn-amount btn-positive" data-amount="1">+1</button>
+                                    <button type="button" class="btn-amount btn-positive" data-amount="5">+5</button>
+                                    <button type="button" class="btn-amount btn-positive" data-amount="10">+10</button>
+                                    <button type="button" class="btn-amount btn-positive" data-amount="50">+50</button>
+                                    <button type="button" class="btn-amount btn-positive" data-amount="100">+100</button>
+                                </div>
+                                <div class="negative-buttons">
+                                    <button type="button" class="btn-amount btn-negative" data-amount="-1">-1</button>
+                                    <button type="button" class="btn-amount btn-negative" data-amount="-5">-5</button>
+                                    <button type="button" class="btn-amount btn-negative" data-amount="-10">-10</button>
+                                    <button type="button" class="btn-amount btn-negative" data-amount="-50">-50</button>
+                                    <button type="button" class="btn-amount btn-negative" data-amount="-100">-100</button>
+                                </div>
+                            </div>
+
+                            <!-- Calculadora -->
+                            <div class="calculator" id="bankerCalculator" style="margin-top: 15px;">
+                                <p>Saldo atual do jogador: R$ <span id="playerCurrentBalance">0</span></p>
+                                <p>Valor da transação: R$ <span id="bankerTransactionValue">0</span></p>
+                                <p>Novo saldo: R$ <span id="playerNewBalance">0</span></p>
+                                <p id="bankruptWarning" style="color: var(--danger); font-weight: bold; display: none;">
+                                    ⚠️ Jogador ficará FALIDO!
+                                </p>
+                            </div>
+
+                            <!-- Botão de ação -->
+                            <button type="button" class="btn btn-success btn-banker-action" id="bankerActionBtn" disabled style="margin-top: 15px; width: 100%;">
+                                <i class="fas fa-paper-plane"></i> Transferir
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Notificações do banqueiro -->
+                    <div id="bankerNotifications" style="margin-top: 30px;">
+                        <h4><i class="fas fa-inbox"></i> Notificações do Banco</h4>
+                        <div id="bankerNotificationsList" style="display: grid; gap:10px; margin-top:10px;">
+                            <!-- Notificações serão inseridas aqui -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+        <p>Carregando...</p>
+    </div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/game.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof initAuth === 'function') {
+                initAuth();
+            } else {
+                console.error('⚠️ initAuth não encontrado');
+            }
+        });
+    </script>
+
+    <!-- Sons do sistema -->
+    <audio id="coinSound" preload="auto">
+        <source src="sounds/coins.mp3" type="audio/mpeg">
+        <source src="sounds/coins.wav" type="audio/wav">
+        Seu navegador não suporta áudio.
+    </audio>
+    <audio id="cashRegisterSound" preload="auto">
+        <source src="sounds/cash-register.mp3" type="audio/mpeg">
+        <source src="sounds/cash-register.wav" type="audio/wav">
+        Seu navegador não suporta áudio.
+    </audio>
+
+    <!-- Fallback para sons locais caso os links externos não funcionem -->
+    <audio id="coinSoundFallback" preload="auto" style="display:none;">
+        <source src="sounds/coins.mp3" type="audio/mpeg">
+        <source src="sounds/coins.wav" type="audio/wav">
+    </audio>
+    <audio id="cashRegisterSoundFallback" preload="auto" style="display:none;">
+        <source src="sounds/cash-register.mp3" type="audio/mpeg">
+        <source src="sounds/cash-register.wav" type="audio/wav">
+    </audio>
+</body>
+</html>
