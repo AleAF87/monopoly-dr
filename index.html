@@ -9,6 +9,8 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
 <body>
     <header>
@@ -142,6 +144,8 @@
                                     <button type="button" class="btn btn-success btn-transfer" id="transferBtn" disabled style="margin-top: 15px; width: 100%;">
                                         <i class="fas fa-paper-plane"></i> Enviar Transferência
                                     </button>
+                                    <button class="btn" onclick="receberViaQRCode()">Receber QR Code</button>
+                                    <button class="btn" onclick="pagarViaQRCode()">Pagar QR Code</button>
                                 </div>
                             </div>
                         </div>
@@ -307,5 +311,17 @@
         <source src="sounds/cash-register.mp3" type="audio/mpeg">
         <source src="sounds/cash-register.wav" type="audio/wav">
     </audio>
+    
+    <!-- QR Code gerado -->
+    <div id="modalQr" style="display:none;">
+        <h3>Receber via Pix</h3>
+        <div id="qrcode"></div>
+    </div>
+
+    <!-- Leitor -->
+    <div id="modalLeitorQr" style="display:none;">
+        <h3>Pagar via Pix</h3>
+        <div id="leitorQr" style="width:300px;"></div>
+    </div>
 </body>
 </html>

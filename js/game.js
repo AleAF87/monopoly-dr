@@ -113,7 +113,6 @@ let selectedDestination = null;
 let transferAmount = 0;
 
 // --------------------- Inicialização do jogo (ATUALIZADA) ---------------------
-// --------------------- Inicialização do jogo (ATUALIZADA) ---------------------
 function initGame() {
     console.log('🎮 Inicializando jogo...');
 
@@ -2073,3 +2072,60 @@ function updateBankerSystem() {
     }
 }
 
+function receberViaQRCode() {
+    // const amount = parseInt(document.getElementById('transferAmount')?.value) || 0;
+    const valor = transferAmount;
+    // const valor = document.getElementById("transferAmountValue").value;
+
+    if (!valor || valor <= 0) {
+        alert("Informe um valor válido");
+        return;
+    }
+
+    document.getElementById("qrcode").innerHTML = "";
+
+    new QRCode(document.getElementById("qrcode"), {
+        text: valor.toString(),
+        width: 200,
+        height: 200
+    });
+
+    document.getElementById("modalQr").style.display = "block";
+}
+
+let leitorPix;
+
+function pagarViaQRCode() {
+    document.getElementById("modalLeitorQr").style.display = "block";
+
+    leitorPix = new Html5Qrcode("leitorQr");
+
+    leitorPix.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 250 },
+        (texto) => {
+            leitorPix.stop();
+            processarPagamentoPix(parseFloat(texto));
+        }
+    );
+}
+
+function processarPagamentoPix(valor) {
+    if (!valor || valor <= 0) {
+        alert("QR Code inválido");
+        return;
+    }
+
+    document.getElementById("transferAmountValue").value = valor;
+
+    // reutiliza a função que você já tem
+    transferirValor("Pix");
+}
+s
+function transferirValor(tipo = "") {
+    const valor = document.getElementById("transferAmountValue").value;
+
+    // ... sua lógica existente
+
+    registrarHistorico(`Transferência de R$ ${valor}`, tipo);
+}
