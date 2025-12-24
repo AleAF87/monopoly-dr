@@ -2094,6 +2094,7 @@ function receberViaQRCode() {
 let leitorPix = null;
 
 function pagarViaQRCode() {
+    alert(location.protocol); 
     const modal = document.getElementById("modalLeitorQr");
     modal.style.display = "block"; // 👈 MOSTRA PRIMEIRO
 
