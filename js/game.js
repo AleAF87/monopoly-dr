@@ -2073,9 +2073,7 @@ function updateBankerSystem() {
 }
 
 function receberViaQRCode() {
-    // const amount = parseInt(document.getElementById('transferAmount')?.value) || 0;
     const valor = transferAmount;
-    // const valor = document.getElementById("transferAmountValue").value;
 
     if (!valor || valor <= 0) {
         alert("Informe um valor válido");
@@ -2093,21 +2091,30 @@ function receberViaQRCode() {
     document.getElementById("modalQr").style.display = "block";
 }
 
-let leitorPix;
+let leitorPix = null;
 
 function pagarViaQRCode() {
-    document.getElementById("modalLeitorQr").style.display = "block";
+    const modal = document.getElementById("modalLeitorQr");
+    modal.style.display = "block"; // 👈 MOSTRA PRIMEIRO
 
-    leitorPix = new Html5Qrcode("leitorQr");
+    // aguarda o DOM renderizar
+    setTimeout(() => {
+        leitorPix = new Html5Qrcode("leitorQr");
 
-    leitorPix.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: 250 },
-        (texto) => {
-            leitorPix.stop();
-            processarPagamentoPix(parseFloat(texto));
-        }
-    );
+        leitorPix.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: 250 },
+            (texto) => {
+                console.log("QR lido:", texto);
+                alert("QR lido: " + texto);
+
+                leitorPix.stop();
+            },
+            (erro) => {
+                // ignorar erros de frame
+            }
+        );
+    }, 300);
 }
 
 function processarPagamentoPix(valor) {
